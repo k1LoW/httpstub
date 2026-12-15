@@ -2,12 +2,14 @@ package httpstub
 
 import (
 	"crypto/tls"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/golang/mock/gomock"
 	mock_httpstub "github.com/k1LoW/httpstub/mock"
@@ -1339,6 +1341,52 @@ func TestSeedDeterministic(t *testing.T) {
 
 	if string(b1) != string(b2) {
 		t.Errorf("expected same responses with same seed, got:\n%s\n%s", string(b1), string(b2))
+	}
+}
+
+func TestGeneratedDateTimeIsCurrentWithoutSeed(t *testing.T) {
+	spec := []byte(`openapi: 3.0.3
+info:
+  title: time
+  version: 1.0.0
+paths:
+  /now:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [at]
+                properties:
+                  at:
+                    type: string
+                    format: date-time
+`)
+	rt := NewRouter(t, OpenApi3FromData(spec), DynamicResponseMode(AlwaysGenerate))
+	rt.ResponseDynamic(Status("200"))
+	ts := rt.Server()
+	t.Cleanup(func() { ts.Close() })
+
+	res, err := ts.Client().Get("https://example.com/now")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { res.Body.Close() })
+	var got struct {
+		At string `json:"at"`
+	}
+	if err := json.NewDecoder(res.Body).Decode(&got); err != nil {
+		t.Fatal(err)
+	}
+	at, err := time.Parse(time.RFC3339, got.At)
+	if err != nil {
+		t.Fatalf("invalid date-time %q: %v", got.At, err)
+	}
+	if d := time.Since(at); d < -time.Minute || d > time.Minute {
+		t.Errorf("expected generated date-time near now, got %s", got.At)
 	}
 }
 

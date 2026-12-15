@@ -23,6 +23,7 @@ import (
 	"time"
 
 	wildcard "github.com/IGLOU-EU/go-wildcard/v2"
+	yaml "github.com/pb33f/go-yaml"
 	"github.com/pb33f/libopenapi"
 	validator "github.com/pb33f/libopenapi-validator"
 	validatorconfig "github.com/pb33f/libopenapi-validator/config"
@@ -31,7 +32,6 @@ import (
 	openapijson "github.com/pb33f/libopenapi/json"
 	"github.com/pb33f/libopenapi/orderedmap"
 	"github.com/pb33f/libopenapi/renderer"
-	"go.yaml.in/yaml/v4"
 )
 
 var (
@@ -189,10 +189,11 @@ func NewRouter(t TB, opts ...Option) *Router {
 	var seed int64
 	if c.seed != 0 {
 		seed = c.seed
+		// Not called without Seed: libopenapi renders date/time formats from a fixed timestamp once seeded.
+		mg.SetSeed(seed)
 	} else {
 		seed = time.Now().UnixNano()
 	}
-	mg.SetSeed(seed)
 	rt.mockGenerator = mg
 	var seedBytes [32]byte
 	binary.LittleEndian.PutUint64(seedBytes[:8], uint64(seed)) //nolint:gosec
