@@ -23,6 +23,7 @@ import (
 	"time"
 
 	wildcard "github.com/IGLOU-EU/go-wildcard/v2"
+	yaml "github.com/pb33f/go-yaml"
 	"github.com/pb33f/libopenapi"
 	validator "github.com/pb33f/libopenapi-validator"
 	validatorconfig "github.com/pb33f/libopenapi-validator/config"
@@ -31,7 +32,6 @@ import (
 	openapijson "github.com/pb33f/libopenapi/json"
 	"github.com/pb33f/libopenapi/orderedmap"
 	"github.com/pb33f/libopenapi/renderer"
-	"go.yaml.in/yaml/v4"
 )
 
 var (
