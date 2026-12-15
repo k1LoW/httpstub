@@ -189,10 +189,11 @@ func NewRouter(t TB, opts ...Option) *Router {
 	var seed int64
 	if c.seed != 0 {
 		seed = c.seed
+		// Not called without Seed: libopenapi renders date/time formats from a fixed timestamp once seeded.
+		mg.SetSeed(seed)
 	} else {
 		seed = time.Now().UnixNano()
 	}
-	mg.SetSeed(seed)
 	rt.mockGenerator = mg
 	var seedBytes [32]byte
 	binary.LittleEndian.PutUint64(seedBytes[:8], uint64(seed)) //nolint:gosec
