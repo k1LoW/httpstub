@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.28.6](https://github.com/k1LoW/httpstub/compare/v0.28.5...v0.28.6) - 2027-01-01
+
+### Other Changes
+- chore(deps): bump github.com/pb33f/libopenapi-validator from 0.16.5 to 0.17.1 in the dependencies group by @dependabot[bot] in https://github.com/k1LoW/httpstub/pull/177
+
 ## [v0.28.5](https://github.com/k1LoW/httpstub/compare/v0.28.4...v0.28.5) - 2026-12-15
 
 ### Other Changes
